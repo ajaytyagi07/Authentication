@@ -32,7 +32,10 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody User user) {
 
-        if (user.getName() == null || user.getEmail() == null || user.getPassword() == null) {
+        if (user.getName() == null || user.getName().trim().isEmpty() ||
+                user.getEmail() == null || user.getEmail().trim().isEmpty() ||
+                user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+
             return ResponseEntity
                     .badRequest()
                     .body("All fields are required");
@@ -66,7 +69,6 @@ public class AuthController {
                     new UsernamePasswordAuthenticationToken(
                             user.getEmail(),
                             user.getPassword()));
-
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Invalid credentials");

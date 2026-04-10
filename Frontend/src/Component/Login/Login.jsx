@@ -1,4 +1,4 @@
-import axios from "axios";
+import API from "../../api/axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -10,7 +10,7 @@ function Login() {
 
     const login = async () => {
         try {
-            const res = await axios.post("http://localhost:8080/auth/login", {
+            const res = await API.post("/auth/login", {
                 email,
                 password
             });
@@ -25,11 +25,14 @@ function Login() {
 
                 if (message === "User not found") {
                     alert("No user found");
-                } else if (message === "Invalid credentials") {
+                } 
+                else if (message === "Invalid credentials") {
                     alert("Invalid credentials");
-                } else {
+                } 
+                else {
                     alert("Something went wrong");
                 }
+
             } else {
                 alert("Server not responding");
             }

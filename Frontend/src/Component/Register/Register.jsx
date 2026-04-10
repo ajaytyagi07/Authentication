@@ -1,4 +1,4 @@
-import axios from "axios";
+import API from "../../api/axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -12,7 +12,7 @@ function Register() {
 
     const register = async () => {
         try {
-            await axios.post("http://localhost:8080/auth/register", {
+            await API.post("/auth/register", {
                 name,
                 email,
                 password
@@ -22,17 +22,21 @@ function Register() {
             navigate("/");
 
         } catch (err) {
-             if (err.response) {
-            if (err.response.status === 409) {
-                alert("User already exists");
-            } else if (err.response.status === 400) {
-                alert("All fields are required");
+            if (err.response) {
+
+                if (err.response.status === 409) {
+                    alert("User already exists");
+                } 
+                else if (err.response.status === 400) {
+                    alert("All fields are required");
+                } 
+                else {
+                    alert("Something went wrong");
+                }
+
             } else {
-                alert("Something went wrong");
+                alert("Server error");
             }
-        } else {
-            alert("Server error");
-        }
         }
     };
 
@@ -40,7 +44,6 @@ function Register() {
         <div className="container">
             <div className="card">
                 <h2>Register</h2>
-
 
                 <input
                     className="input"
