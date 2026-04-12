@@ -22,7 +22,7 @@ function Dashboard() {
     return (
         <div className="container">
             <div className="card">
-                <h2>Dashboard</h2>
+                <h2>Home</h2>
                 <p>You are logged in successfully</p>
 
                 <button className="btn" onClick={logout}>
