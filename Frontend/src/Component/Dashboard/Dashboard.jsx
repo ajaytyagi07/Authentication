@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
 function Dashboard() {
 
     const navigate = useNavigate();
@@ -20,15 +19,22 @@ function Dashboard() {
     };
 
     return (
-        <div className="container">
-            <div className="card">
-                <h2>Home</h2>
-                <p>You are logged in successfully</p>
+        <div className="dashboard-container">
 
-                <button className="btn" onClick={logout}>
+            {/* Navbar */}
+            <nav className="navbar">
+                <h3 className="logo">LTC</h3>
+                <button className="logout-btn" onClick={logout}>
                     Logout
                 </button>
+            </nav>
+
+            {/* Center Message */}
+            <div className="center-content">
+                <h2>Welcome!</h2>
+                <p>You are logged in successfully.</p>
             </div>
+
         </div>
     );
 }
