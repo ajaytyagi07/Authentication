@@ -1,5 +1,7 @@
 package com.example.backend.Security;
 
+import com.example.backend.Entity.User;
+import com.example.backend.Repository.UserRepository;
 import org.springframework.context.annotation.*;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -16,36 +18,63 @@ import org.springframework.web.cors.*;
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
+    private final JwtUtil jwtUtil;
+    private final UserRepository repo;
 
-    public SecurityConfig(JwtFilter jwtFilter) {
+    public SecurityConfig(JwtFilter jwtFilter, JwtUtil jwtUtil, UserRepository repo) {
         this.jwtFilter = jwtFilter;
+        this.jwtUtil = jwtUtil;
+        this.repo = repo;
     }
 
-   @Bean
-public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http
-            .csrf(csrf -> csrf.disable())
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
-            .cors(cors -> {})
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> {
+                })
 
-            .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/oauth2/authorization/google").permitAll()
+                        .requestMatchers("/oauth2/authorization/**").denyAll()
+                        .anyRequest().authenticated())
+                // OAuth2
+                .oauth2Login(oauth -> oauth
+                        .successHandler((request, response, authentication) -> {
 
-                    .requestMatchers("/auth/**").permitAll()
+                            var oauthUser = (org.springframework.security.oauth2.core.user.OAuth2User) authentication
+                                    .getPrincipal();
 
-                    .anyRequest().authenticated()
-            )
+                            String email = oauthUser.getAttribute("email");
+                            String name = oauthUser.getAttribute("name");
 
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                            User user = repo.findByEmail(email);
 
-    return http.build();
-}
+                            if (user == null) {
+                                user = new User();
+                                user.setEmail(email);
+                                user.setName(name);
+                                user.setPassword("");
+                                repo.save(user);
+                            }
+
+                            String token = jwtUtil.generateToken(email);
+                            response.sendRedirect("http://localhost:5173/oauth-success?token=" + token);
+                        }))
+
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration config = new CorsConfiguration();
 
-        config.addAllowedOrigin("http://localhost:5173"); 
+        config.addAllowedOrigin("http://localhost:5173");
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
 

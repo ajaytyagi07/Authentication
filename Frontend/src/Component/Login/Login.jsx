@@ -25,10 +25,10 @@ function Login() {
 
                 if (message === "User not found") {
                     alert("No user found");
-                } 
+                }
                 else if (message === "Invalid credentials") {
                     alert("Invalid credentials");
-                } 
+                }
                 else {
                     alert("Something went wrong");
                 }
@@ -37,6 +37,12 @@ function Login() {
                 alert("Server not responding");
             }
         }
+    };
+
+
+    const handleGoogleLogin = () => {
+        window.location.href =
+            "http://localhost:8080/oauth2/authorization/google";
     };
 
     return (
@@ -60,7 +66,28 @@ function Login() {
                 <button className="btn" onClick={login}>
                     Login
                 </button>
-
+                <div style={{ display: "flex", justifyContent: "center" }}>
+                    <button
+                        onClick={handleGoogleLogin}
+                        style={{
+                            marginTop: "10px",
+                            width: "32px",
+                            height: "32px",
+                            borderRadius: "50%",
+                            border: "1px solid #ccc",
+                            backgroundColor: "white",
+                            fontWeight: "bold",
+                            fontSize: "16px",
+                            color: "black",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            cursor: "pointer"
+                        }}
+                    >
+                        G
+                    </button>
+                </div>
                 <span className="link" onClick={() => navigate("/register")}>
                     Don't have an account? Register
                 </span>
