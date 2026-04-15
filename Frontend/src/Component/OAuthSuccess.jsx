@@ -23,8 +23,8 @@ function OAuthSuccess() {
             navigate("/dashboard");
 
         } else {
-            alert("Login failed");
-            navigate("/");
+            alert("Login failed"); -
+                navigate("/");
         }
 
     }, []);
